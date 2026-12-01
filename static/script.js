@@ -1501,3 +1501,90 @@ function closeSubscriptionModal() {
             button.textContent = oldText;
         }
     }
+
+
+
+
+function openPreview(program, savedMessage) {
+ 
+    const body = document.getElementById("previewBody");
+ 
+    let html = "";
+ 
+    if (savedMessage) {
+        html += `
+            <div class="preview-saved-banner">
+                ✔ ${escapeHTML(savedMessage)}
+            </div>
+        `;
+    }
+ 
+    html += buildProgramPreviewHTML(program);
+ 
+    body.innerHTML = html;
+ 
+    document.getElementById("previewModal").classList.remove("hidden");
+    document.body.classList.add("modal-active");
+ 
+}
+ 
+ 
+function closePreview() {
+    document.getElementById("previewModal").classList.add("hidden");
+    document.body.classList.remove("modal-active");
+}
+ 
+ 
+/* =====================================================
+   PDF
+===================================================== */
+ 
+async function exportPDF() {
+ 
+    closeGifModal();
+    saveCurrentDay();
+ 
+    const previewBody = document.getElementById("previewBody");
+ 
+    if (!previewBody) {
+        alert("پیش‌نمایش برنامه پیدا نشد.");
+        return;
+    }
+ 
+    const html = previewBody.innerHTML;   // ← اصلاح باگ: در کد قدیمی «body» بود که تعریف نشده بود
+ 
+    try {
+ 
+        const response = await fetch("/api/program/pdf", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ html: html })
+        });
+ 
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.message || "خطا در ساخت PDF");
+        }
+ 
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+ 
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "FIT_PLAN.pdf";
+ 
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+ 
+        window.URL.revokeObjectURL(url);
+ 
+    } catch (error) {
+ 
+        console.error("PDF ERROR:", error);
+        alert("خطا در ساخت PDF: " + error.message);
+ 
+    }
+ 
+}
+ 
