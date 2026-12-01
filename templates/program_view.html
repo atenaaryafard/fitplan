@@ -93,6 +93,65 @@
         📄 خروجی PDF
     </button>
 
+        <script>
+
+        async function exportProgramPDF() {
+
+            const body = document.getElementById("programBody");
+            const button = document.getElementById("pdfBtn");
+
+            if (!body || !body.querySelector("table")) {
+                alert("برنامه هنوز بارگذاری نشده است. چند لحظه صبر کنید.");
+                return;
+            }
+
+            const oldText = button.textContent;
+            button.disabled = true;
+            button.textContent = "در حال ساخت PDF...";
+
+            try {
+
+                const response = await fetch(
+                    "/api/coach/program/{{ program.id }}/pdf",
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ html: body.innerHTML })
+                    }
+                );
+
+                if (!response.ok) {
+                    let message = "خطا در ساخت PDF";
+                    try {
+                        const error = await response.json();
+                        message = error.message || message;
+                    } catch (e) {}
+                    throw new Error(message);
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "FIT_PLAN.pdf";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                window.URL.revokeObjectURL(url);
+
+            } catch (error) {
+                console.error("PDF ERROR:", error);
+                alert("خطا در ساخت PDF: " + error.message);
+            } finally {
+                button.disabled = false;
+                button.textContent = oldText;
+            }
+        }
+
+    </script>
+
 </div>
 {% endif %}
 
