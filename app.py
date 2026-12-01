@@ -1521,7 +1521,7 @@ def coach_program_data(program_id):
 
 @app.route("/api/coach/program/<int:program_id>/pdf", methods=["POST"])
 @login_required
-def export_program_pdf(program_id):
+def export_coach_program_pdf(program_id):
 
     data = request.get_json(silent=True)
 
